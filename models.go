@@ -11,8 +11,8 @@ import (
 
 type User struct {
 	ID        uuid.UUID `json:"id"`
-	CreatedAt time.Time `json:"created_ad"`
-	UpdatedAt time.Time `json:"updated_ad"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 	Name      string    `json:"name"`
 	ApiKey    string    `json:"api_key"`
 }
@@ -29,12 +29,12 @@ func databaseUserToUser(user database.User) User {
 
 
 type Feed struct {
-	ID        uuid.UUID
-	CreatedAt time.Time
-	UpdatedAt time.Time
-	Name      string
-	Url       string
-	UserID    uuid.UUID
+	ID        uuid.UUID `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	Name      string    `json:"name"`
+	Url       string    `json:"url"`
+	UserID    uuid.UUID `json:"user_id"`
 }
 
 func databaseFeedToFeed(feed database.Feed) Feed {
@@ -63,4 +63,39 @@ func databaseFeedsToFeeds(feeds []database.Feed) []Feed {
 	}
 
 	return feeds_rv
+}
+
+
+type FeedFollows struct {
+	ID        uuid.UUID `json:"id"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+	UserID    uuid.UUID `json:"user_id"`
+	FeedID    uuid.UUID `json:"feed_id"`
+}
+
+func databaseFeedFollowToFeedFollow(feed_follow database.FeedFollow) FeedFollows {
+	return FeedFollows{
+		ID: feed_follow.ID,
+		CreatedAt: feed_follow.CreatedAt,
+		UpdatedAt: feed_follow.UpdatedAt,
+		UserID: feed_follow.UserID,
+		FeedID: feed_follow.FeedID,
+	}
+}
+
+func databaseFeedFollowsToFeedFollows(feed_follows []database.FeedFollow) []FeedFollows {
+	rv := make([]FeedFollows, len(feed_follows))
+
+	for i, dbFeedFollow := range feed_follows {
+		rv[i] = FeedFollows{
+			ID: dbFeedFollow.ID,
+			CreatedAt: dbFeedFollow.CreatedAt,
+			UpdatedAt: dbFeedFollow.UpdatedAt,
+			UserID: dbFeedFollow.UserID,
+			FeedID: dbFeedFollow.FeedID,
+		}
+	}
+
+	return rv
 }
