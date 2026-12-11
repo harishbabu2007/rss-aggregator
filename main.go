@@ -5,6 +5,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
+	"time"
 
 	"github.com/go-chi/chi"
 	"github.com/go-chi/cors"
@@ -70,8 +72,19 @@ func main() {
 	v1Router.Get("/feed_follows", apiCfg.middlewareAuth(apiCfg.handlerGetFeedFollows))
 	v1Router.Delete("/feed_follows/{feedFollowID}", apiCfg.middlewareAuth(apiCfg.handlerDeleteFeedFollows))
 
+	v1Router.Get("/posts", apiCfg.middlewareAuth(apiCfg.handlerGetPostsForUser))
+
 	// mount sub routers to main router
 	router.Mount("/v1", v1Router)
+
+
+	// background scraping of rss feeds
+	concurrecy, time_btw_reqs := getConcAndTimeBtwReqs()
+	go startScraping(
+		apiCfg.DB,
+		concurrecy,
+		time_btw_reqs,
+	)
 
 	// create new http server with chi router as handler
 	srv := &http.Server{
@@ -87,4 +100,32 @@ func main() {
 	if (err != nil) {
 		log.Fatal(err)
 	}
+}
+
+func getConcAndTimeBtwReqs() (int, time.Duration) {
+	// concurrency
+	concurrency_str := os.Getenv("CONCURRENCY")
+	if (concurrency_str == ""){
+		log.Fatal("CONCURRENCY not specified in .env")
+	
+	}
+	concurrency, err := strconv.Atoi(concurrency_str)
+	if (err != nil) {
+		log.Fatal("CONCURRENCY is not proper in.env")
+	}
+
+
+	// time btw reqs
+	time_btw_reqs_str := os.Getenv("TIME_BTW_REQS")
+	if (time_btw_reqs_str == ""){
+		log.Fatal("TIME_BTW_REQS not specified in .env")
+	
+	}
+	time_btw_reqs, err := strconv.Atoi(time_btw_reqs_str)
+	if (err != nil) {
+		log.Fatal("TIME_BTW_REQS is not proper in.env")
+	}	
+
+
+	return concurrency, time.Duration(time_btw_reqs) * time.Second
 }
